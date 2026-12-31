@@ -1,86 +1,90 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>Kiểm tra thứ tự dây</title>
-<meta name="claude:search" content="Công cụ AOI kiểm tra thứ tự màu dây sát housing của bó dây điện bằng camera điện thoại hoặc camera USB (wire sequence inspection). Người dùng học một sợi đạt, một hoặc hai mặt, rồi đặt từng sợi vào; máy tự tìm housing, đọc màu từng dây dù dây nằm xéo và báo OK hoặc NG. Giao diện trắng, đen và vàng, có hình mô phỏng khi chưa bật camera.">
+<meta name="claude:search" content="Công cụ AOI kiểm tra thứ tự màu dây sát housing của bó dây điện bằng camera điện thoại hoặc camera USB (wire sequence inspection). Người dùng dạy một sợi đúng theo bốn bước, một hoặc hai mặt, rồi đặt từng sợi vào; máy tự tìm housing, đọc màu từng dây và hiện OK hoặc NG thật lớn. Giao diện trắng, đen và vàng, mỗi lúc chỉ hiện một việc cần làm.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#fff;--ink:#15171a;--soft:#eceeef;--mute:#565c63;--y:#ffd21f;--ok:#0b7a3b;--ng:#c8171e}
+:root{--ink:#15171a;--soft:#eceeef;--mute:#50565d;--y:#ffd21f;--ok:#0b7a3b;--ng:#c8171e}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;color-scheme:light;overflow-x:clip}
-header{background:var(--y);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
-h1{font-size:22px;line-height:1.05;margin:0;font-weight:800}
-h2{font-size:18px;margin:0 0 8px}
-main{max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;padding:24px 16px}}
-#stage{position:relative;background:#15171a;aspect-ratio:4/3;touch-action:none;overflow:hidden}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.4 Archivo,system-ui,sans-serif;color-scheme:light;overflow-x:clip;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);min-height:100vh;min-height:100dvh}
+header{background:var(--y);padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+button,select,input[type=text]{font:600 17px/1.2 Archivo,system-ui,sans-serif;min-height:48px;padding:8px 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;cursor:pointer}
+input[type=text]{width:100%;font-size:20px;min-height:56px;cursor:text}select{width:100%}
+button:disabled{opacity:.4}:focus-visible{outline:3px solid #1767d2;outline-offset:2px}
+#code{background:none;border:0;padding:0;font-size:22px;font-weight:800;text-align:left;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage{position:relative;background:var(--ink);aspect-ratio:4/3;overflow:hidden;touch-action:none;width:100%}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%}
-#tag{position:absolute;left:10px;top:10px;background:var(--ink);color:#fff;padding:3px 10px;font-size:14px}
-#verdict{padding:12px 16px;background:var(--soft);min-height:104px}
-#verdict b{display:block;font-size:44px;line-height:1.05;font-weight:800}
-#verdict.half{background:var(--y)}#verdict.ok{background:var(--ok);color:#fff}#verdict.ng{background:var(--ng);color:#fff}
-.pad{padding:14px 16px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,select,input[type=text],label.btn{font:600 16px Archivo,system-ui,sans-serif;min-height:46px;padding:8px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-input[type=text],select{flex:1 1 150px;cursor:auto}
-button.main{background:var(--ink);color:#fff}
-button:disabled{opacity:.4}
-:focus-visible,label.btn:focus-within{outline:3px solid #1767d2;outline-offset:2px}
-label.btn input{position:absolute;opacity:0;width:1px;height:1px}
-.grow{flex:1 1 140px}
+#tag{position:absolute;left:8px;top:8px;background:var(--ink);color:#fff;padding:3px 10px;font-size:15px}
+#mute{position:absolute;left:8px;bottom:8px;background:var(--y)}#tools{position:absolute;right:8px;bottom:8px;display:flex;gap:8px}#tools button{min-width:48px;padding:6px 12px}
+#side{display:flex;flex-direction:column}section{display:flex;flex-direction:column;flex:1}
+.big{width:100%;min-height:64px;font-size:21px;font-weight:800;background:var(--ink);color:#fff}
+.big+button{width:100%}
+.p{padding:18px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+h1,h2{margin:0;line-height:1.1;font-weight:800}h1{font-size:29px}h2{font-size:20px}p{margin:0}
+.act{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+body:not([data-s=home]) #home,body:not([data-s=run]) #run,body:not([data-s=teach]) #teach,body[data-s=teach] header{display:none}
+body[data-s=teach]{grid-template-rows:auto minmax(0,1fr)}
+body[data-s=home] #stage{display:none}body[data-s=home]{grid-template-rows:auto minmax(0,1fr)}
+#home svg{width:100%;max-width:420px;height:auto;display:block;margin:auto}
+#verdict{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px 16px;background:var(--soft);min-height:150px}
+#verdict b{font-size:46px;line-height:1;font-weight:800}#verdict span{font-size:20px;line-height:1.25}
+#verdict.ok b,#verdict.ng b{font-size:92px}
+#verdict.ng.long b{font-size:46px}
+#verdict.ok{background:var(--ok);color:#fff}#verdict.ng{background:var(--ng);color:#fff}#verdict.half{background:var(--y)}
+#skip{align-self:flex-start;margin-top:10px}
+#strip{padding:10px 12px}body[data-s=home] #strip{display:none}
 #wires{display:grid;gap:3px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-#wires div{text-align:center;font-size:14px}
-#wires i{display:block;height:30px;border:1px solid #8a9097}
-#wires i+i{border-top:0;height:42px}
-#wires .bad i+i{outline:4px solid var(--ng);outline-offset:-1px}
-#wires .bad{color:var(--ng);font-weight:800}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 8px}
-.stats b{display:block;font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
-.note{color:var(--mute);font-size:15px;margin:8px 0 0}
-#msg,#warn{color:var(--ng);font-weight:600;margin:8px 0 0}#msg:empty,#warn:empty{display:none}
-#log{list-style:none;padding:0;margin:0}#log li{padding:6px 0;border-top:1px solid #cfd3d6;font-size:15px}
-.set{display:flex;gap:10px;align-items:center;min-height:44px}.set input{width:22px;height:22px;flex:none}
-input[type=range]{flex:1;accent-color:var(--ink);height:44px}
-summary{min-height:44px;font-weight:800;font-size:18px;cursor:pointer;padding:8px 0}
-ol{margin:0;padding-left:22px}
-@media(max-width:899px) and (orientation:portrait){main>section{display:contents}#stage{position:sticky;top:0;z-index:2}}
-</style></head><body>
-<header><h1>Kiểm tra thứ tự dây</h1><button id="snd" aria-pressed="true">Tiếng: bật</button></header>
-<main>
-<section>
- <div id="stage"><canvas id="cv" width="1280" height="960"></canvas><canvas id="ov" width="1280" height="960"></canvas><span id="tag">Đang mô phỏng</span></div>
- <div id="verdict" aria-live="polite"><b id="vt">Chờ dây</b><span id="vd"></span></div>
- <div class="pad" style="padding-bottom:0"><div id="wires"></div><p class="note" id="wn">Hàng trên là màu mẫu, hàng dưới là màu đo được.</p></div>
-</section>
-<section>
- <div class="pad" id="run">
-  <div class="row"><button class="main grow" id="cam">Bật camera</button><label class="btn grow">Chụp hoặc chọn ảnh<input type="file" id="pic" accept="image/*"></label></div>
-  <p id="msg" role="status"></p>
-  <div class="row" id="tplrow" style="margin-top:10px" hidden><select id="sel" aria-label="Mã hàng"></select><button id="teach">Học mẫu</button><button id="del">Xóa mẫu</button></div>
-  <div class="row" id="demo" style="margin-top:10px" hidden><button id="sim">Quay lại mô phỏng</button><button id="torch" hidden>Đèn flash</button></div>
-  <label class="set" id="devs" hidden>Camera <select id="dev"></select></label>
-  <label class="set" id="zoomrow" hidden>Phóng to<input type="range" id="zoom"></label>
- </div>
- <div class="pad" id="learn" hidden>
-  <h2 id="lh">Học mặt A</h2>
-  <div id="fine" hidden><div class="row"><span>Số dây</span><button id="minus" aria-label="Bớt một dây">−</button><b id="n" style="font-size:28px;min-width:36px;text-align:center">0</b><button id="plus" aria-label="Thêm một dây">+</button></div>
-  <p class="note">Mỗi vòng tròn phải nằm trên một dây. Nếu lệch, kéo số đầu hoặc số cuối trên hình.</p></div>
-  <p id="warn"></p><p class="note" id="same"></p>
-  <div class="row" style="margin-top:10px"><input type="text" id="name" maxlength="40" placeholder="Mã hàng" aria-label="Mã hàng"></div>
-  <div class="row" style="margin-top:8px"><button class="main grow" id="save">Tiếp: học mặt B</button><button id="one">Lưu, chỉ kiểm một mặt</button><button class="grow" id="grab" hidden>Chụp</button><button class="grow" id="picB" hidden>Chọn ảnh mặt B</button><button id="cancel">Hủy</button></div>
- </div>
- <div class="pad">
-  <div class="stats"><div><b id="cT">0</b>Đã kiểm</div><div style="color:var(--ok)"><b id="cO">0</b>OK</div><div style="color:var(--ng)"><b id="cN">0</b>NG</div></div>
-  <div class="row"><button id="skip" hidden>Bỏ sợi này, kiểm sợi khác</button><button id="reset">Đếm lại từ 0</button></div>
- </div>
- <div class="pad"><h2>Cách đặt dây</h2><ol><li>Để housing nằm trọn trong hình, dây hướng xuống dưới. Dây xéo hay housing hơi nghiêng đều được.</li><li>Lót nền trơn, khác màu housing và khác màu các dây.</li><li>Bấm Học mẫu, chạm vào housing trên hình, kiểm tra số dây rồi học tiếp mặt B.</li><li>Khi kiểm: đặt mặt nào trước cũng được. Máy báo mặt đó OK thì lật dây. Cả hai mặt đúng mới tính là OK.</li></ol></div>
- <details class="pad"><summary>Cài đặt</summary>
-  <label class="set">Dễ<input type="range" id="tol" min="10" max="26" step="2" value="16" style="direction:rtl" aria-label="Độ chặt khi so màu">Chặt</label>
- </details>
- <div class="pad"><h2>Kết quả gần đây</h2><ul id="log"></ul></div>
-</section>
-</main>
+#wires div{text-align:center;font-size:14px}#wires i{display:block;height:20px;border:1px solid #8a9097}#wires i+i{border-top:0;height:26px}
+#wires .bad i+i{outline:4px solid var(--ng);outline-offset:-1px}#wires .bad{color:var(--ng);font-weight:800}
+body[data-s=teach] #wires i+i{display:none}
+#foot{display:flex;gap:18px;align-items:center;padding:10px 16px;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+#bars{display:flex;gap:8px;padding:0 16px 12px}#bars div{display:flex;gap:8px;flex:1}#bars button{flex:1}#bars:not(:has(>:not([hidden]))){display:none}
+#msg,#warn{color:var(--ng);font-weight:600}#msg{padding:10px 16px}#msg:empty,#warn:empty,#same:empty{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--mute)}
+#dots{height:6px;background:var(--soft)}#dots::after{content:"";display:block;height:100%;width:var(--w,25%);background:var(--y)}
+#cnt{display:flex;gap:14px;align-items:center}#cnt button{width:64px;min-height:56px;font-size:28px;padding:0}#n{font-size:40px;font-weight:800;min-width:56px;text-align:center}
+#cnt #miss{width:auto;font-size:16px;margin-left:auto;border:0;text-decoration:underline;padding:0;min-height:44px}
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(420px,100%);max-width:100%;height:100dvh;max-height:100dvh;color:var(--ink);background:#fff}dialog.mid{margin:auto 0 0;width:100%;height:auto}dialog.mid button{width:100%;min-height:60px}dialog.mid .top button{width:auto;min-height:48px}dialog.mid li button{width:auto}dialog.mid li .pick{flex:1}dialog::backdrop{background:#0009}
+dialog>div{padding:16px;display:flex;flex-direction:column;gap:12px}dialog .top h2{color:var(--ink)}
+dialog hr{width:100%;border:0;border-top:1px solid #cfd3d6;margin:6px 0}
+ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}#codes li,#codes2 li{display:flex;gap:8px}.pick{flex:1;text-align:left;overflow-wrap:anywhere}
+[aria-pressed=true]{background:var(--y)}#tol{display:flex;gap:8px}#tol button{flex:1}
+#log{gap:0;font-size:16px}#log li{padding:6px 0;border-top:1px solid #cfd3d6}ol{margin:0;padding-left:22px}
+@media(min-width:600px){dialog.mid{margin:auto;width:440px}}
+@media(min-width:800px),(orientation:landscape) and (min-width:600px){
+ body,body[data-s=teach]{grid-template:auto minmax(0,1fr)/minmax(0,3fr) minmax(300px,2fr);height:100vh;height:100dvh}
+ header{grid-column:1/-1}#stage{aspect-ratio:auto;height:100%}#stage canvas{object-fit:contain;inset:auto;position:absolute}
+ body[data-s=teach]{grid-template-rows:minmax(0,1fr)}body[data-s=home]{display:block}body[data-s=home] #home{max-width:560px;margin:auto}
+ #side{overflow-y:auto}}
+#faces{display:flex;flex-direction:column;gap:12px}.face{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;min-height:84px;justify-content:center;padding:12px 18px}.face b{font-size:22px;font-weight:800}.face span{font-size:17px;color:var(--mute)}.face.done{background:var(--ok);border-color:var(--ok);color:#fff}.face.done span{color:#fff;font-weight:800}
+body[data-s=teach][data-t=hub] #stage{display:none}body[data-s=teach][data-t=hub]{display:block}body[data-t=hub][data-s=teach] #teach{width:100%;min-height:100dvh;max-width:600px;margin:auto}
+@media(max-width:599px){body[data-s=teach] #strip{display:none}}
+@media(max-height:700px) and (max-width:599px){#verdict{min-height:110px}#cnt button{min-height:48px}.big{min-height:54px}.top button{min-height:44px}#stage{aspect-ratio:3/2}#stage canvas{object-fit:contain}#verdict.ok b,#verdict.ng b{font-size:68px}h1{font-size:25px}.p{padding:12px 16px;gap:8px}}
+</style></head><body data-s="home">
+<header><button id="code" aria-label="Chọn mã hàng">Chưa có mã hàng</button><button id="gear">Menu</button></header>
+<div id="stage"><canvas id="cv" width="1280" height="960"></canvas><canvas id="ov" width="1280" height="960"></canvas><span id="tag" hidden></span>
+<button id="mute" hidden>Chạm để bật tiếng</button><div id="tools"><button id="torch" hidden>Đèn</button><button id="zout" hidden aria-label="Thu nhỏ">−</button><button id="zin" hidden aria-label="Phóng to">+</button></div></div>
+<div id="side"><p id="msg" role="status"></p><div id="strip" hidden><div id="wires"></div></div>
+<section id="home"><div class="p">
+<svg viewBox="0 0 420 250" role="img" aria-label="Đặt đầu nhựa ở trên, dây hướng xuống dưới"><rect width="420" height="250" fill="#ffd21f"/><g fill="none" stroke-width="22"><path d="M112 90C112 150 150 170 160 260" stroke="#fff"/><path d="M144 90C144 150 172 180 178 260" stroke="#6b4a3c"/><path d="M176 90C176 150 192 180 196 260" stroke="#8d8f92"/><path d="M208 90C208 150 210 180 212 260" stroke="#5b2fb0"/><path d="M240 90C240 150 230 180 228 260" stroke="#1f63c4"/><path d="M272 90C272 150 250 180 244 260" stroke="#15171a"/><path d="M304 90C304 150 272 180 260 260" stroke="#c4242a"/></g><rect x="86" y="34" width="244" height="66" fill="#f6f5f1" stroke="#15171a" stroke-width="4"/><path d="M120 50v30M152 50v30M184 50v30M216 50v30M248 50v30M280 50v30" stroke="#15171a" stroke-width="4" transform="translate(8)"/></svg>
+<h1 id="ht"></h1><p id="hd"></p><div class="act"><button class="big" id="go"></button><button id="home2"></button></div></div></section>
+<section id="run"><div id="verdict" aria-live="polite"><b id="vt">Chờ dây</b><span id="vd"></span><button id="skip" hidden>Bỏ sợi này</button></div>
+<div id="foot"><span style="color:var(--ok)">OK <b id="cO">0</b></span><span style="color:var(--ng)">NG <b id="cN">0</b></span></div>
+<div id="bars"><button id="lbar">Học mẫu</button><div id="pbar" hidden><button id="ppic">Chọn ảnh khác</button><button id="pcam">Dùng camera</button></div><button id="sbar" hidden>Thoát chạy thử</button></div></section>
+<section id="teach"><div id="dots"></div><div class="p"><div class="top"><span id="stepn"></span><button id="tx">Thoát</button></div>
+<h1 id="tt"></h1><p id="td"></p><div id="faces"><button id="f0"><b>Học mặt trên</b><span></span></button><button id="f1"><b>Học mặt dưới</b><span></span></button></div><p id="warn"></p>
+<div id="cnt"><button id="minus" aria-label="Bớt một dây">−</button><span id="n"></span><button id="plus" aria-label="Thêm một dây">+</button><button id="miss">Nhận sai chỗ?</button></div>
+<input type="text" id="name" maxlength="40" placeholder="Ví dụ: ABC-14P" aria-label="Tên mã hàng"><p id="same"></p>
+<div class="act"><button class="big" id="ta"></button><button id="tb"></button></div></div></section></div>
+<dialog id="pickd" class="mid"><div><div class="top"><h2>Học mẫu</h2><button id="px">Đóng</button></div><button class="big" id="pnew">Học mẫu mới</button><button id="pold">Chọn mẫu đã học</button><ul id="codes2" hidden></ul></div></dialog>
+<dialog id="menu"><div><div class="top"><h2>Mã hàng</h2><button id="mx">Đóng</button></div><ul id="codes"></ul><button id="mteach">Học mẫu</button>
+<hr><h2>Kết quả gần đây</h2><ul id="log"></ul><button id="reset">Đếm lại từ 0</button>
+<hr><h2>Cài đặt</h2><label id="devs" hidden>Camera <select id="dev"></select></label><p>Độ chặt khi so màu</p><div id="tol"><button value="22">Dễ</button><button value="16">Vừa</button><button value="12">Chặt</button></div><button id="snd"></button><button id="try">Nghe thử câu báo NG</button>
+<button id="mpic">Kiểm bằng ảnh có sẵn</button><button id="msim">Xem máy chạy thử</button><button id="moff">Tắt camera</button>
+<hr><h2>Để máy đọc đúng</h2><ol><li>Lót nền trơn, khác màu đầu nhựa và khác màu các dây.</li><li>Dây hướng xuống dưới, thấy trọn đầu nhựa.</li><li>Giữ khoảng cách và ánh sáng gần giống lúc dạy mẫu.</li></ol></div></dialog>
+<input type="file" id="pic" accept="image/*" hidden>
 <script>
 {
 // ---------- tìm housing và đọc màu dây sát housing ----------
@@ -144,6 +148,15 @@ function findTap(im,s,x,y){
    for(const b of blobs(o,s.w,s.h,150)){if(Math.abs(b.t)>.8||b.L<b.T*1.05)continue;const C=Math.cos(b.t),Z=Math.sin(b.t),dx=sx*Q-b.cx,dy=sy*Q-b.cy;if(Math.abs(dx*C+dy*Z)>b.L/2||Math.abs(dy*C-dx*Z)>b.T/2)continue;
     const q=b.fill**2*Math.sqrt(b.area);if(q>sc){const h=refine(im,b,ref,tol);if(h){sc=q;best={h,b,ref,tol}}}}}}
  return best}
+// tự tìm housing (nhựa sáng màu) để người dùng khỏi phải chạm; không chắc thì trả về null
+function findAuto(im,s){
+ const c=[];for(const ref of seeds(s,{ref:[88,0,0]}))for(const tol of[12,19]){const m=morph(morph(maskOf(s,ref,tol),s.w,s.h,2,true),s.w,s.h,2,false);
+  for(const r of[3,5,8,13]){const o=morph(morph(m,s.w,s.h,r,false),s.w,s.h,r,true);
+   for(const b of blobs(o,s.w,s.h,200))if(Math.abs(b.t)<.7&&b.L>b.T*1.2&&b.L>120&&b.fill>.7)c.push({q:b.fill**2*Math.sqrt(b.area),b,ref,tol})}}
+ c.sort((a,b)=>b.q-a.q);const got=[];
+ for(const k of c){if(got.length>=5)break;if(got.some(g=>Math.hypot(g.b.cx-k.b.cx,g.b.cy-k.b.cy)<20&&Math.abs(g.b.L/k.b.L-1)<.08))continue;const h=refine(im,k.b,k.ref,k.tol);if(!h||h.y+h.T*.4>im.height||h.x<2||h.x+h.L*h.ux>im.width-2)continue;const g=guess(im,h);if(g.sc!==undefined)got.push({...k,h,g})}
+ got.sort((a,b)=>b.g.sc+b.q*.15-a.g.sc-a.q*.15);const best=got[0];
+ return best&&best.g.sc>42?best:null}
 // kiểm: các chỗ trong hình trông giống housing của mẫu; near = điểm người dùng chạm
 const lastRef=new WeakMap();
 function seeds(s,t){ // ánh sáng đổi thì màu housing cũng đổi, nên lấy màu ngay trong hình
@@ -235,16 +248,27 @@ function drawSim(t,k){
 // ---------- trạng thái ----------
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 let tpls=get('aoi.tpl2',[]),sel=get('aoi.sel',''),set=get('aoi.set2',{tol:16,snd:true}),near=null;
-let mode='sim',stream=null,video=null,photo=null,teach=null,demoTpl,cnt={o:0,n:0},log=[],st,simT=0,simK=0,ac=null,torch=false,shown='';
-const AB=['A','B'];
+let mode='off',stream=null,video=null,photo=null,teach=null,demoTpl,cnt={o:0,n:0},log=[],st,simT=0,simK=0,ac=null,torch=false,shown='';
+const AB=['trên','dưới'],sideOf=(t,k)=>AB[t.faces[k].side??k];
 const still=()=>{st.c=0;st.t=performance.now();st.key='';st.x=st.y=-99};
 const newPart=()=>{st={gone:0,g0:0,done:[],end:null,left:true};still()};newPart();
 const tpl=()=>mode==='sim'?demoTpl:tpls.find(t=>t.id===sel);
 function beep(k){if(!set.snd||!ac||mode==='sim')return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime,d={ok:.3,half:.08,ng:.6}[k];o.type=k==='ng'?'square':'sine';o.frequency.value={ok:1500,half:900,ng:260}[k];g.gain.value=k==='ng'?.15:.25;o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d);try{navigator.vibrate?.(k==='ng'?[200,80,200]:40)}catch{}}
 const audio=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
+// ---------- giọng nói khi NG ----------
+// ưu tiên giọng tiếng Việt có sẵn trong máy; không có hoặc không chạy thì phát câu ghi sẵn
+// câu ghi sẵn: giọng Piper vi_VN-vais1000, dữ liệu VAIS-1000 (CC BY 4.0)
+const SAY='Sai màu dây, vui lòng kiểm tra lại',CLIP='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';
+let clip=null,playing=null;
+const viVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang)&&v.localService)}catch{}};viVoice();
+async function playClip(){if(!ac)return;try{clip??=await ac.decodeAudioData(Uint8Array.from(atob(CLIP),c=>c.charCodeAt(0)).buffer);hush();playing=ac.createBufferSource();playing.buffer=clip;playing.connect(ac.destination);playing.start()}catch{}}
+function hush(){try{playing?.stop()}catch{}playing=null;try{speechSynthesis.cancel()}catch{}}
+let sayN=0;
+function speak(test){if(!test&&(!set.snd||mode==='sim'))return;const n=++sayN;setTimeout(()=>{if(n!==sayN)return;hush();const v=viVoice();if(!v)return playClip();
+ let on=false;const u=new SpeechSynthesisUtterance(SAY);u.voice=v;u.lang=v.lang;u.onstart=()=>on=true;speechSynthesis.speak(u);setTimeout(()=>{if(!on&&n===sayN)playClip()},700)},450)}
 function say(c,t,d){const k=c+t+d;if(k===shown)return;shown=k;$('verdict').className=c;$('vt').textContent=t;$('vd').textContent=d}
-function wires(face,r){$('wires').replaceChildren(...(face?face.lin.map((l,i)=>{const d=document.createElement('div'),a=document.createElement('i'),b=document.createElement('i');a.style.background=css(l);if(r)b.style.background=css(r.w[i].col);d.className=r&&!r.w[i].ok?'bad':'';d.append(a,b,String(i+1));a.title=colorName(l);return d}):[]));$('wn').hidden=!face}
-function stats(){$('cT').textContent=cnt.o+cnt.n;$('cO').textContent=cnt.o;$('cN').textContent=cnt.n;$('log').replaceChildren(...(log.length?log:['Chưa có kết quả.']).map(s=>{const l=document.createElement('li');l.textContent=s;return l}))}
+function wires(face,r){$('wires').replaceChildren(...(face?face.lin.map((l,i)=>{const d=document.createElement('div'),a=document.createElement('i'),b=document.createElement('i');a.style.background=css(l);if(r)b.style.background=css(r.w[i].col);d.className=r&&!r.w[i].ok?'bad':'';d.append(a,b,String(i+1));a.title=colorName(l);return d}):[]));$('strip').hidden=!face}
+function stats(){$('cO').textContent=cnt.o;$('cN').textContent=cnt.n;$('log').replaceChildren(...(log.length?log:['Chưa có kết quả.']).map(s=>{const l=document.createElement('li');l.textContent=s;return l}))}
 function why(face,r){const bad=r.w.map((v,i)=>v.ok?-1:i).filter(i=>i>=0),done=new Set,out=[];
  for(const i of bad)for(const j of bad)if(i<j&&!done.has(i)&&!done.has(j)&&dist(r.w[i].col,r.w[j].want)<=set.tol&&dist(r.w[j].col,r.w[i].want)<=set.tol){done.add(i).add(j);out.push(`Dây ${i+1} và dây ${j+1} bị đổi chỗ`)}
  for(const i of bad)if(!done.has(i)){const v=r.w[i],a=colorName(v.want),b=colorName(v.col);out.push(face.bg&&dist(v.col,face.bg)<10&&dist(v.want,face.bg)>12?`Có thể thiếu dây ${i+1} (${a})`:a===b?`Dây ${i+1} (${a}) lệch màu so với mẫu`:`Dây ${i+1} là ${b}, mẫu là ${a}`)}
@@ -262,97 +286,144 @@ function look(im,t){const s=shrink(im);let best=null;
  for(const k of order){const face=t.faces[k],c=findCheck(im,s,face,set.tol,near);if(!c)continue;const bad=c.r.w.filter(v=>!v.ok).length/face.n,q=bad*1000+c.q;if(!best||q<best.q)best={h:c.h,face,k,r:c.r,q,alien:bad>.5};if(c.r.ok&&c.q<8)break}
  if(best)st.last=best.k;
  return best}
-function finish(ok,b,t){const two=t.faces.length>1,d=ok?two?'Cả hai mặt đúng thứ tự màu.':`Đủ ${b.face.n} dây, đúng thứ tự màu.`:(two?`Mặt ${AB[b.k]}: `:'')+why(b.face,b.r);
- st.end={ok,b};cnt[ok?'o':'n']++;log.unshift(`${new Date().toLocaleTimeString('vi-VN')}  ${ok?'OK':'NG: '+d}`);log.length=Math.min(log.length,20);say(ok?'ok':'ng',ok?'OK':'NG',d);beep(ok?'ok':'ng');stats();$('skip').hidden=true}
+function finish(ok,b,t){const two=t.faces.length>1,d=ok?two?'Cả hai mặt đúng.':`Đủ ${b.face.n} dây, đúng màu.`:(two?`Mặt ${sideOf(t,b.k)}: `:'')+why(b.face,b.r);
+ st.end={ok,b};cnt[ok?'o':'n']++;log.unshift(`${new Date().toLocaleTimeString('vi-VN')}  ${ok?'OK':'NG: '+d}`);log.length=Math.min(log.length,20);say(ok?'ok':'ng',ok?'OK':'NG',d);beep(ok?'ok':'ng');if(!ok)speak();stats();$('skip').hidden=true}
 function judge(b,t){ // một mặt đã đọc ổn định
  wires(b.face,b.r);
  if(!b.r.ok)return finish(false,b,t);
  st.done[b.k]=true;st.left=false;
  if(t.faces.every((_,i)=>st.done[i]))return finish(true,b,t);
  beep('half');$('skip').hidden=false;flip(t)}
-const flip=t=>{const a=st.done[0]?0:1;say('half',`Mặt ${AB[a]} OK`,`Lật sợi dây để kiểm mặt ${AB[1-a]}.`)};
+const flip=t=>{const a=st.done[0]?0:1;say('half',`Mặt ${sideOf(t,a)} OK`,`Lật sợi dây để kiểm mặt ${sideOf(t,1-a)}.`)};
 function step(dt){
- if(teach)return;
+ if(teach||mode==='off')return;
  cx.setTransform(1,0,0,1,0,0);
  if(mode==='sim'){simT+=dt;if(simT>PLACE){simT=0;simK=(simK+1)%SIM.length}drawSim(simT,simK)}
  else if(mode==='cam'){if(!video||video.readyState<2)return;fit(video,video.videoWidth,video.videoHeight,Math.max)}
  else fit(photo,photo.width,photo.height,Math.min);
- const t=tpl();if(!t){overlay();say('','Chưa có mẫu','Đặt một sợi đạt vào khung hình, rồi bấm Học mẫu.');return}
+ const t=tpl();if(!t){overlay();ui();return}
  const b=look(cx.getImageData(0,0,W,H),t),now=performance.now(),half=st.done.some(Boolean)&&!st.end;
- if(!b){overlay();if(mode==='photo'){say('','Chưa thấy housing','Trong ảnh không có housing giống mẫu. Chụp gần bằng lúc học mẫu, dây hướng xuống dưới.');return}
-  if(!st.gone++)st.g0=now;still();if(st.gone>=2&&now-st.g0>400){st.left=true;if(st.end){newPart();st.gone=2;wires(t.faces[0])}if(st.done.some(Boolean))flip(t);else say('','Chờ dây','Đặt housing vào khung hình, dây hướng xuống dưới.')}return}
+ if(!b){overlay();if(mode==='photo'){say('','Chưa thấy housing','Trong ảnh không có housing giống mẫu, hoặc chụp quá xa, quá gần so với lúc dạy.');return}
+  if(!st.gone++)st.g0=now;still();if(st.gone>=2&&now-st.g0>400){st.left=true;if(st.end){newPart();st.gone=2;wires(t.faces[0])}if(st.done.some(Boolean))flip(t);else say('','Chờ dây','Đặt sợi dây vào hình, dây hướng xuống dưới.')}return}
  st.gone=0;if(st.end){overlay(b.h,b.face,st.end.b.k===b.k?st.end.b.r:b.r);return}
  // hai mặt giống hệt màu: phải nhấc dây ra rồi mới tính là mặt kia
  if(half&&t.same){if(!st.left){overlay(b.h,b.face,b.r);return}const k=st.done[0]?1:0;b.k=k;b.face=t.faces[k];b.r=check(cx.getImageData(0,0,W,H),b.h,b.face,set.tol)}
  overlay(b.h,b.face,b.r);
- if(b.alien){still();say('ng','Không khớp mẫu','Hơn nửa số dây khác mẫu. Có thể sai mã hàng, đặt lệch hoặc mặt này chưa được học. Lần này không tính vào số đếm.');wires(b.face,b.r);return}
+ if(b.alien){still();say('ng long','Không khớp mẫu','Có thể chọn sai mã hàng. Lần này không tính vào số đếm.');wires(b.face,b.r);return}
  if(half&&st.done[b.k]&&b.r.ok){flip(t);still();return}
  if(mode==='photo')return judge(b,t);
  const key=b.k+b.r.w.map(v=>+v.ok).join(''),mv=Math.hypot(b.h.x-st.x,b.h.y-st.y);if(key===st.key&&mv<b.h.L*.03)st.c++;else{st.c=0;st.t=now;st.key=key}st.x=b.h.x;st.y=b.h.y;
  if(st.c>=2&&now-st.t>(b.r.ok?350:900))judge(b,t);else if(!half)say('','Đang đọc','Giữ yên sợi dây.')}
 function fit(s,w,h,f){const k=f(W/w,H/h);cx.fillStyle='#15171a';cx.fillRect(0,0,W,H);cx.drawImage(s,(W-w*k)/2,(H-h*k)/2,w*k,h*k)}
 const redo=()=>{if(mode==='photo'&&!teach){shown='';step(0)}};
-// ---------- nguồn hình ----------
-function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;video=null;torch=false;$('torch').hidden=$('zoomrow').hidden=$('devs').hidden=true}
-function source(k){endTeach();if(k!=='cam')stop();if((mode==='sim')!==(k==='sim')){cnt={o:0,n:0};log=[]}mode=k;near=null;newPart();$('skip').hidden=true;shown='';$('tag').textContent={sim:'Đang mô phỏng',cam:'Camera đang bật',photo:'Ảnh đã chọn'}[k];$('demo').hidden=$('tplrow').hidden=k==='sim';$('cam').textContent=k==='cam'?'Tắt camera':'Bật camera';list();stats()}
-function list(){const s=$('sel');s.replaceChildren(...(tpls.length?tpls:[{id:'',name:'Chưa có mẫu',faces:[]}]).map(t=>new Option(t.name+(t.faces.length>1?' (2 mặt)':''),t.id)));if(!tpls.some(t=>t.id===sel))sel=tpls[0]?.id??'';s.value=sel;$('del').disabled=!sel;$('del').textContent='Xóa mẫu';wires(tpl()?.faces[0])}
-async function openCam(id){$('msg').textContent='';$('cam').disabled=true;
- try{const size={width:{ideal:1920},height:{ideal:1080}};if(id)stop();const s=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},...size}:{facingMode:{ideal:'environment'},...size}});const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=s;await v.play();stop();stream=s;video=v;source('cam');
-  const tr=s.getVideoTracks()[0],c=tr.getCapabilities?.()??{};tr.onended=()=>{if(stream===s){source('sim');$('msg').textContent='Camera đã dừng. Bấm Bật camera để mở lại.'}};$('torch').hidden=!c.torch;if(c.zoom?.max>c.zoom?.min){const z=$('zoom');z.min=c.zoom.min;z.max=Math.min(c.zoom.max,8);z.step=c.zoom.step||.1;z.value=tr.getSettings().zoom??c.zoom.min;$('zoomrow').hidden=false}
-  const ds=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput');if(ds.length>1&&stream===s){$('dev').replaceChildren(...ds.map((d,i)=>new Option(d.label||`Camera ${i+1}`,d.deviceId)));$('dev').value=tr.getSettings().deviceId??'';$('devs').hidden=false}}
- catch(e){if(mode==='cam'&&!stream)source('sim');$('msg').textContent=e.name==='NotFoundError'?'Máy này không có camera. Hãy chọn ảnh có sẵn.':e.name==='NotReadableError'?'Camera đang bị chương trình khác dùng. Tắt chương trình đó rồi thử lại.':'Chưa mở được camera ở đây. Hãy mở link này bằng Chrome hoặc Safari rồi cho phép camera, hoặc dùng nút Chụp hoặc chọn ảnh.'}
- $('cam').disabled=false}
-$('cam').onclick=()=>{audio();mode==='cam'?source('sim'):openCam()};
-$('dev').onchange=e=>openCam(e.target.value);
-$('torch').onclick=()=>{torch=!torch;stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch}]}).catch(()=>{$('msg').textContent='Máy này không cho bật đèn flash từ trình duyệt.'})};
-$('zoom').oninput=e=>stream?.getVideoTracks()[0].applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{});
-$('pic').onchange=async e=>{const q=e.target.files[0];e.target.value='';if(!q)return;audio();$('msg').textContent='';try{const im=new Image;im.src=URL.createObjectURL(q);await im.decode();URL.revokeObjectURL(im.src);photo=im;
- if(teach){fit(im,im.width,im.height,Math.min);$('tag').textContent='Ảnh đã chọn';mode==='photo'||(stop(),mode='photo');teach.f=null;pick();return}
- const keep=mode==='photo'&&!st.end?st:null;source('photo');if(keep){st=keep;st.left=true;$('skip').hidden=!st.done.some(Boolean)}redo()}catch{$('msg').textContent='Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG.'}};
-$('sim').onclick=()=>source('sim');
-$('skip').onclick=()=>{newPart();$('skip').hidden=true;shown='';say('','Chờ dây','Đặt sợi tiếp theo vào khung hình.')};
-// ---------- học mẫu ----------
-const tellTeach=()=>{const k=teach.faces.length;$('lh').textContent=k?'Học mặt B':'Học mặt A';$('fine').hidden=!teach.f;$('save').hidden=!teach.f;$('one').hidden=!(k===0&&teach.f);$('name').hidden=k>0;$('save').textContent=k?'Lưu mẫu hai mặt':'Tiếp: học mặt B';$('grab').hidden=!(mode==='cam'&&(!teach.live&&!teach.f||teach.live));$('grab').textContent=teach.live?'Chụp mặt B':'Chụp lại';$('picB').hidden=!(mode==='photo'&&k&&!teach.f)};
-function pick(){overlay();$('warn').textContent=$('same').textContent='';say('','Chạm vào housing','Chạm vào phần nhựa của housing trên hình.');tellTeach()}
-function drawTeach(){const {f,g,im}=teach;overlay(f.h,g);$('n').textContent=g.n;const t=teach.t=makeTpl(im,f,g,'');
- const ref=houseColor(im,f.h),p=pitchOf(f.h,t),e=[-.7*p,f.h.L+.7*p].map(u=>patch(im,f.h,ref,u,.6*p,p));t.bg=e[0];wires(t);const w=[],used=new Set,grp=[];
- t.lin.forEach((a,i)=>{if(dist(a,t.bg)<14)w.push(i+1);if(used.has(i))return;const q=[i+1];t.lin.forEach((b,j)=>{if(j>i&&!used.has(j)&&dist(a,b)<=10){used.add(j);q.push(j+1)}});if(q.length>1)grp.push(q.join(', '))});
- $('warn').textContent=w.length?`Dây ${w.join(', ')} gần trùng màu nền: nếu thiếu dây này máy có thể không báo. Nên lót nền khác màu.`:'';
- $('same').textContent=grp.length?`Dây cùng màu: ${grp.join('; ')}. Nếu các dây này đổi chỗ cho nhau thì camera không phân biệt được.`:'';tellTeach()}
-$('teach').onclick=()=>{$('msg').textContent='';teach={faces:[],f:null,live:false};$('run').hidden=true;$('learn').hidden=false;$('name').value='';overlay();pick()};
-function tapTeach(x,y){const im=cx.getImageData(0,0,W,H),f=findTap(im,shrink(im),x,y);if(!f){$('warn').textContent='Chưa nhận ra housing ở chỗ này. Hãy chạm vào phần nhựa trơn, để housing nằm trọn trong hình và dây hướng xuống dưới.';return}
- teach.f=f;teach.im=im;teach.g=guess(im,f.h);say('','Kiểm tra số dây','Mỗi vòng tròn phải nằm đúng trên một dây.');drawTeach()}
-function endTeach(){teach=null;$('run').hidden=false;$('learn').hidden=true;newPart();$('skip').hidden=true;shown=''}
-const count=d=>{const n=Math.min(40,Math.max(2,teach.g.n+d));teach.g=guess(teach.im,teach.f.h,n);teach.g.n=n;drawTeach()};
-$('minus').onclick=()=>count(-1);$('plus').onclick=()=>count(1);$('cancel').onclick=()=>{endTeach();wires(tpl()?.faces[0]);redo()};
-function store(){const F=teach.faces,t={id:'t'+Date.now(),name:$('name').value.trim()||`Mẫu ${tpls.length+1}`,faces:F};
+// ---------- màn hình: mỗi lúc chỉ hiện việc cần làm ----------
+function ui(){const t=tpl(),any=tpls.length>0;document.body.dataset.s=teach?'teach':mode==='off'||!t?'home':'run';
+ $('code').textContent=mode==='sim'?'Hình mô phỏng':t?t.name:'Chưa có mã hàng';$('tag').hidden=teach||!(mode==='sim'||mode==='photo');$('tag').textContent=mode==='sim'?'Hình mô phỏng':'Ảnh có sẵn';
+ $('ht').textContent=any?'Sẵn sàng kiểm':'Cho máy học một sợi đúng trước';$('hd').textContent=any?`Mã hàng: ${tpls.find(q=>q.id===sel)?.name??''}`:'Chỉ cần 1 sợi dây đúng cho mỗi mã hàng. Mất khoảng một phút.';
+ $('go').textContent=any?'Bắt đầu kiểm':'Học mẫu';$('home2').textContent=any?'Học mẫu':'Xem máy chạy thử';$('lbar').hidden=mode!=='cam';
+ $('pbar').hidden=mode!=='photo';$('sbar').hidden=mode!=='sim';$('cv').style.visibility=mode==='off'?'hidden':'';if(mode==='off')overlay();if(teach)steps()}
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;video=null;torch=false;zoom=null;$('torch').hidden=$('zin').hidden=$('zout').hidden=true;lock?.release?.().catch(()=>{});lock=null}
+function source(k){if(k!=='cam')stop();if((mode==='sim')!==(k==='sim')){cnt={o:0,n:0};log=[]}mode=k;near=null;newPart();$('skip').hidden=true;shown='';if(k==='sim'){simT=simK=0}list();stats();ui()}
+function list(){if(!tpls.some(t=>t.id===sel))sel=tpls[0]?.id??'';
+ for(const box of[$('codes'),$('codes2')]){box.replaceChildren(...tpls.map(t=>{const l=document.createElement('li'),a=document.createElement('button'),d=document.createElement('button');a.className='pick';a.textContent=t.name+(t.faces.length>1?' (2 mặt)':'');a.setAttribute('aria-pressed',t.id===sel);a.onclick=()=>{sel=t.id;put('aoi.sel',sel);$('menu').close();$('pickd').close();if(mode==='off')openCam();newPart();$('skip').hidden=true;shown='';if(mode==='sim')source('off');list();ui();redo()};
+  d.textContent='Xóa';d.setAttribute('aria-label','Xóa '+t.name);d.onclick=()=>{if(d.dataset.y){tpls=tpls.filter(q=>q!==t);put('aoi.tpl2',tpls);newPart();shown='';list();put('aoi.sel',sel);ui();redo()}else{d.dataset.y=1;d.textContent='Chắc chắn xóa?';setTimeout(()=>{delete d.dataset.y;d.textContent='Xóa'},3000)}};l.append(a,d);return l}));
+ if(!tpls.length){const l=document.createElement('li');l.textContent='Chưa có mẫu nào.';box.append(l)}}if(!teach)wires(tpl()?.faces[0])}
+let lock=null,zoom=null;
+const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+const msg=t=>{$('msg').textContent=t};
+async function openCam(id){msg('');$('go').disabled=true;let ok=false;
+ try{const size={width:{ideal:1920},height:{ideal:1080}};if(id)stop();id??=get('aoi.cam',null);
+  const ask=v=>navigator.mediaDevices.getUserMedia({video:{...v,...size}});let s;
+  if(id)s=await ask({deviceId:{exact:id}}).catch(e=>{if(e.name==='OverconstrainedError'||e.name==='NotFoundError')return ask({facingMode:{ideal:'environment'}});throw e});else s=await ask({facingMode:{ideal:'environment'}});
+  const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=s;await v.play();stop();stream=s;video=v;source('cam');awake();ok=true;
+  const tr=s.getVideoTracks()[0],c=tr.getCapabilities?.()??{};tr.onended=()=>{if(stream===s){source('off');msg('Camera đã dừng. Bấm nút để mở lại.')}};$('torch').hidden=!c.torch;
+  if(c.zoom?.max>c.zoom?.min){zoom={min:c.zoom.min,max:Math.min(c.zoom.max,8),v:tr.getSettings().zoom??c.zoom.min};$('zin').hidden=$('zout').hidden=false}
+  const ds=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput');if(stream===s){$('dev').replaceChildren(...ds.map((d,i)=>new Option(d.label||`Camera ${i+1}`,d.deviceId)));$('dev').value=tr.getSettings().deviceId??'';$('devs').hidden=ds.length<2}}
+ catch(e){if(mode==='cam'&&!stream)source('off');msg(e.name==='NotFoundError'?'Máy này không có camera. Bạn dùng ảnh có sẵn nhé.':e.name==='NotReadableError'?'Camera đang bị ứng dụng khác dùng. Tắt ứng dụng đó rồi thử lại.':'Chưa mở được camera. Hãy mở trang bằng Chrome hoặc Safari và bấm Cho phép khi được hỏi.')}
+ $('go').disabled=false;return ok}
+$('dev').onchange=async e=>{const id=e.target.value;if(await openCam(id))put('aoi.cam',id)};
+$('torch').onclick=()=>{torch=!torch;stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch}]}).catch(()=>{$('torch').hidden=true})};
+const zoomBy=k=>{if(!zoom)return;zoom.v=Math.min(zoom.max,Math.max(zoom.min,zoom.v*k));stream?.getVideoTracks()[0].applyConstraints({advanced:[{zoom:zoom.v}]}).catch(()=>{})};
+$('zin').onclick=()=>zoomBy(1.25);$('zout').onclick=()=>zoomBy(.8);
+$('go').onclick=()=>{audio();tpls.length?openCam():startTeach()};
+$('home2').onclick=()=>{audio();msg('');tpls.length?choose():source('sim')};
+$('sbar').onclick=()=>source('off');
+$('pcam').onclick=()=>{audio();openCam()};$('ppic').onclick=()=>$('pic').click();
+$('pic').onchange=async e=>{const q=e.target.files[0];e.target.value='';if(!q)return;audio();msg('');
+ try{const im=new Image;im.src=URL.createObjectURL(q);await im.decode();URL.revokeObjectURL(im.src);photo=im}catch{msg('Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG.');return}
+ if(teach){if(mode!=='photo'){stop();mode='photo'}freeze();return}
+ const keep=mode==='photo'&&!st.end?st:null;source('photo');if(keep){st=keep;st.left=true;$('skip').hidden=!st.done.some(Boolean)}redo()};
+$('skip').onclick=()=>{newPart();$('skip').hidden=true;shown='';say('','Chờ dây','Đặt sợi tiếp theo vào hình.')};
+// ---------- học mẫu: chọn mặt trên hoặc mặt dưới, học xong hiện "Đã học mẫu" ----------
+function choose(){if(!tpls.length)return startTeach();$('menu').close();$('codes2').hidden=true;list();$('pickd').showModal()}
+$('lbar').onclick=()=>{audio();choose()};$('px').onclick=()=>$('pickd').close();$('pickd').onclick=e=>{if(e.target===$('pickd'))$('pickd').close()};
+$('pnew').onclick=()=>{audio();startTeach()};$('pold').onclick=()=>{$('codes2').hidden=!$('codes2').hidden};
+function startTeach(){msg('');$('menu').close();$('pickd').close();teach={faces:[null,null],side:0,s:'hub',f:null};$('name').value='';newPart();$('skip').hidden=true;shown='';overlay();ui()}
+async function learn(k){audio();msg('');Object.assign(teach,{side:k,s:'shoot',f:null,seen:null});overlay();ui();if(mode!=='cam'&&mode!=='photo'){await openCam();if(teach)ui()}}
+$('f0').onclick=()=>learn(0);$('f1').onclick=()=>learn(1);
+function endTeach(){teach=null;newPart();shown='';overlay();list();ui()}
+function steps(){const T=teach,cam=mode==='cam',side='mặt '+AB[T.side],got=T.faces.filter(Boolean).length,hub=T.s==='hub';document.body.dataset.t=hub?'hub':'';
+ $('stepn').textContent=hub?'Học mẫu':'Học '+side;$('tx').textContent=!hub?'Quay lại':got?'Bỏ, không lưu':'Thoát';$('dots').hidden=hub;$('dots').style.setProperty('--w',{shoot:33,tap:33,check:66}[T.s]+'%');
+ const [t,d,a,b]={
+  hub:[got?'Đã học mẫu':'Chọn mặt để học',got===2?'Đặt tên rồi lưu.':got?'Học tiếp mặt còn lại, hoặc lưu nếu chỉ kiểm một mặt.':'Dùng một sợi dây ĐÚNG.',got===2?'Lưu và bắt đầu kiểm':got?`Lưu, chỉ kiểm mặt ${AB[T.faces[0]?0:1]}`:'',''],
+  shoot:[`Đặt ${side} của sợi ĐÚNG vào hình`,cam?T.seen?`Đã thấy ${T.seen.g.n} dây. Bấm Chụp.`:'Dây hướng xuống dưới, thấy trọn đầu nhựa. Đưa máy lại gần.':'Chọn ảnh chụp rõ đầu nhựa, dây hướng xuống dưới.',cam?'Chụp':'Chọn ảnh',cam?'Dùng ảnh có sẵn':'Dùng camera'],
+  tap:['Chạm vào đầu nhựa trên hình','Chạm vào phần nhựa trơn, không chạm vào dây.','Chụp lại',''],
+  check:[`Có đúng ${T.g?.n} dây không?`,'Mỗi số phải nằm trên một dây. Nếu lệch, kéo số đầu hoặc số cuối trên hình.','Đúng, học xong','Chụp lại']}[T.s];
+ $('tt').textContent=t;$('td').textContent=d;$('ta').textContent=a;$('ta').hidden=!a;$('tb').textContent=b;$('tb').hidden=!b;$('cnt').hidden=$('miss').hidden=T.s!=='check';$('n').textContent=T.g?.n??'';$('name').hidden=!hub||!got;$('faces').hidden=!hub;
+ for(const k of[0,1]){const q=T.faces[k],e=$('f'+k);e.className='face'+(q?' done':'');e.lastElementChild.textContent=q?`Đã học mẫu, ${q.n} dây`:'Chưa học'}
+ $('warn').textContent=T.s==='check'?T.warn:'';$('same').textContent=hub&&T.faces.some(q=>q?.dup)?'Lưu ý: các dây cùng màu mà đổi chỗ cho nhau thì camera không phát hiện được.':'';$('strip').hidden=T.s!=='check'}
+const goto=s=>{teach.s=s;ui()};
+function draw(){cx.setTransform(1,0,0,1,0,0);if(mode==='cam')fit(video,video.videoWidth,video.videoHeight,Math.max);else fit(photo,photo.width,photo.height,Math.min)}
+function freeze(){draw();const im=teach.im=cx.getImageData(0,0,W,H),f=findAuto(im,shrink(im));teach.seen=null;if(f)found(f,f.g);else{teach.f=null;overlay();goto('tap')}}
+function found(f,g){teach.f=f;teach.g=g;teach.s='check';calc()}
+function calc(){const T=teach,{f,g,im}=T;overlay(f.h,g);const t=T.t=makeTpl(im,f,g,''),ref=houseColor(im,f.h),p=pitchOf(f.h,t);t.bg=patch(im,f.h,ref,-.7*p,.6*p,p);wires(t);
+ const w=[],used=new Set,grp=[];t.lin.forEach((a,i)=>{if(dist(a,t.bg)<14)w.push(i+1);if(used.has(i))return;const q=[i+1];t.lin.forEach((b,j)=>{if(j>i&&!used.has(j)&&dist(a,b)<=10){used.add(j);q.push(j+1)}});if(q.length>1)grp.push(q.join(', '))});
+ T.warn=w.length?`Dây ${w.join(', ')} gần trùng màu nền. Nên lót nền màu khác rồi chụp lại.`:'';T.dup=grp.length>0;ui()}
+const count=d=>{const n=Math.min(40,Math.max(2,teach.g.n+d));teach.g=guess(teach.im,teach.f.h,n);teach.g.n=n;calc()};
+$('minus').onclick=()=>count(-1);$('plus').onclick=()=>count(1);$('miss').onclick=()=>{teach.f=null;overlay();goto('tap')};
+const again=()=>{teach.f=null;teach.seen=null;overlay();goto('shoot')};
+$('ta').onclick=()=>{const T=teach;audio();
+ if(T.s==='shoot'){if(mode==='cam'){if(video?.readyState>1)freeze()}else $('pic').click()}
+ else if(T.s==='tap')again();
+ else if(T.s==='check'){const{id,name,...q}=T.t;T.faces[T.side]={...q,side:T.side,dup:T.dup};T.f=null;overlay();goto('hub')}
+ else store()};
+$('tb').onclick=()=>{audio();if(teach.s==='shoot'){if(mode==='cam')$('pic').click();else openCam().then(()=>teach&&ui())}else again()};
+$('tx').onclick=()=>{if(teach.s!=='hub'){teach.f=null;overlay();goto('hub');return}const m=mode;endTeach();if(m!=='cam')source(photo&&m==='photo'&&tpls.length?'photo':'off');redo()};
+$('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
+function store(){const F=teach.faces.filter(Boolean).map(({dup,...q})=>q),t={id:'t'+Date.now(),name:$('name').value.trim()||`Mã hàng ${tpls.length+1}`,faces:F};
  if(F.length>1){const[a,b]=F;t.same=a.n===b.n&&a.lin.every((l,i)=>dist(l,b.lin[i])<=10)}
- tpls.push(t);sel=t.id;const ok=put('aoi.tpl2',tpls);put('aoi.sel',sel);endTeach();list();$('msg').textContent=(ok?'':'Trình duyệt không cho lưu, mẫu này sẽ mất khi đóng trang. ')+(t.same?'Hai mặt có màu giống hệt nhau nên máy không biết bạn đã lật hay chưa. Nhớ tự lật dây.':'');redo()}
-const take=()=>{const {id,name,...q}=teach.t;teach.faces.push(q)};
-$('one').onclick=()=>{take();store()};
-$('save').onclick=()=>{take();if(teach.faces.length>1)return store();teach.f=null;teach.live=mode==='cam';overlay();wires();$('warn').textContent=$('same').textContent='';tellTeach();say('','Lật sợi dây',teach.live?'Đặt mặt B lên, rồi bấm Chụp mặt B.':'Chọn ảnh mặt B, hoặc chạm vào housing mặt B nếu có trong ảnh này.')};
-$('grab').onclick=()=>{if(teach.live){teach.live=false;teach.f=null;pick()}else{teach.live=true;teach.f=null;overlay();tellTeach();say('','Đặt lại sợi dây','Rồi bấm nút chụp.')}if(teach.live)$('grab').textContent='Chụp'};
-$('picB').onclick=()=>$('pic').click();
-$('sel').onchange=e=>{sel=e.target.value;put('aoi.sel',sel);newPart();$('skip').hidden=true;shown='';wires(tpl()?.faces[0]);redo()};
-$('del').onclick=()=>{if($('del').textContent==='Xóa mẫu'){$('del').textContent='Bấm lại để xóa';setTimeout(()=>$('del').textContent='Xóa mẫu',3000);return}tpls=tpls.filter(t=>t.id!==sel);put('aoi.tpl2',tpls);newPart();list();put('aoi.sel',sel);redo()};
+ tpls.push(t);sel=t.id;const ok=put('aoi.tpl2',tpls);put('aoi.sel',sel);$('name').blur();endTeach();
+ msg((ok?'':'Trình duyệt không cho lưu, mẫu này sẽ mất khi đóng trang. ')+(t.same?'Hai mặt có màu giống hệt nhau nên máy không biết bạn đã lật hay chưa. Nhớ tự lật dây.':''));redo()}
 // ---------- chạm và kéo trên hình ----------
-let drag=null;const pt=e=>{const b=$('stage').getBoundingClientRect();return[(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]};
+let drag=null;const pt=e=>{const b=$('cv').getBoundingClientRect();const k=Math.min(b.width/W,b.height/H);return[(e.clientX-b.left-b.width/2)/k+W/2,(e.clientY-b.top-b.height/2)/k+H/2]};
 const along=(h,[x,y])=>((x-h.x)*h.ux+(y-h.y)*h.uy)/h.L;
-$('stage').onpointerdown=e=>{const q=pt(e);if(teach){if(teach.live)return;if(!teach.f)return tapTeach(...q);$('stage').setPointerCapture(e.pointerId);const u=along(teach.f.h,q);drag=Math.abs(u-teach.g.a)<Math.abs(u-teach.g.z)?'a':'z'}
+$('stage').onpointerdown=e=>{if(e.target.closest('button'))return;const q=pt(e);
+ if(teach){if(teach.s==='tap'){const f=findTap(teach.im,shrink(teach.im),...q);if(f)found(f,guess(teach.im,f.h));else $('warn').textContent='Chưa nhận ra ở chỗ này. Chạm lại vào phần nhựa trơn, hoặc bấm Chụp lại.'}
+  else if(teach.s==='check'){$('stage').setPointerCapture(e.pointerId);const u=along(teach.f.h,q);drag=Math.abs(u-teach.g.a)<Math.abs(u-teach.g.z)?'a':'z'}}
  else if(mode==='photo'){near=q;if(st.end)newPart();st.left=true;redo()}};
-$('stage').onpointermove=e=>{if(!drag||!teach?.f)return;const g=teach.g,u=along(teach.f.h,pt(e)),p=(g.z-g.a)/Math.max(1,g.n-1);if(drag==='a')g.a=Math.max(0,Math.min(g.z-.1,u));else g.z=Math.min(1,Math.max(g.a+.1,u));overlay(teach.f.h,g)};
-$('stage').onpointerup=$('stage').onpointercancel=()=>{if(drag&&teach?.f)drawTeach();drag=null};
-// ---------- cài đặt ----------
-const sndT=()=>{$('snd').textContent='Tiếng: '+(set.snd?'bật':'tắt');$('snd').setAttribute('aria-pressed',set.snd)};
-$('snd').onclick=()=>{set.snd=!set.snd;audio();put('aoi.set2',set);sndT()};
-$('tol').value=set.tol;$('tol').oninput=e=>{set.tol=+e.target.value;put('aoi.set2',set);still()};
+$('stage').onpointermove=e=>{if(!drag||!teach?.f)return;const g=teach.g,u=along(teach.f.h,pt(e));if(drag==='a')g.a=Math.max(0,Math.min(g.z-.1,u));else g.z=Math.min(1,Math.max(g.a+.1,u));overlay(teach.f.h,g)};
+$('stage').onpointerup=$('stage').onpointercancel=()=>{if(drag&&teach?.f)calc();drag=null};
+// ---------- menu ----------
+addEventListener('pointerdown',()=>{audio();setTimeout(ui0,300)},true);const ui0=()=>{$('mute').hidden=!(set.snd&&mode==='cam'&&!teach&&ac?.state!=='running')};setInterval(ui0,2000);
+$('gear').onclick=$('code').onclick=()=>{audio();if(teach)return;list();$('menu').showModal()};
+$('mx').onclick=()=>$('menu').close();$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
+$('mteach').onclick=()=>{audio();choose()};$('mpic').onclick=()=>{$('menu').close();if(!tpls.length)return startTeach();$('pic').click()};
+$('msim').onclick=()=>{$('menu').close();source('sim')};$('moff').onclick=()=>{$('menu').close();source('off')};
+const seg=()=>{$('snd').textContent=set.snd?'Tắt tiếng':'Bật tiếng';for(const b of $('tol').children)b.setAttribute('aria-pressed',+b.value===[22,16,12].reduce((a,v)=>Math.abs(v-set.tol)<Math.abs(a-set.tol)?v:a))};
+$('snd').onclick=()=>{set.snd=!set.snd;audio();put('aoi.set2',set);seg()};
+$('try').onclick=()=>{audio();speak(true)};
+$('tol').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.tol=+b.value;put('aoi.set2',set);still();seg()};
 $('reset').onclick=()=>{cnt={o:0,n:0};log=[];stats()};
+// ---------- chạy ----------
 {const F=[0,1].map(k=>{const a=SIM[k][2];drawSim(1.5,k);const im=cx.getImageData(0,0,W,H),f=findTap(im,shrink(im),W/2+20*Math.sin(a),300-20);return makeTpl(im,f,guess(im,f.h,8),'')});demoTpl={id:'demo',name:'Mô phỏng',faces:F}}
-if(get('aoi.tpl',[]).length&&!tpls.length)$('msg').textContent='Cách đọc màu đã đổi nên mẫu cũ không dùng được nữa. Bật camera rồi học lại mẫu.';
-sndT();list();stats();let last=0,cost=0;
+seg();list();stats();ui();let last=0,cost=0,look2=0,cost2=0;
 // máy chậm thì giãn nhịp để không bị đứng hình
-const loop=t=>{if(t-last>Math.max(110,cost*1.6)){const d=Math.min(.3,(t-last)/1000);last=t;if(mode!=='photo'){const a=performance.now();step(d);cost=cost*.7+(performance.now()-a)*.3}}
- if(teach?.live&&video?.readyState>1){cx.setTransform(1,0,0,1,0,0);fit(video,video.videoWidth,video.videoHeight,Math.max)}requestAnimationFrame(loop)};requestAnimationFrame(loop);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&video)video.play().catch(()=>{})});
+const loop=t=>{if(teach){if(teach.s==='shoot'&&mode==='cam'&&video?.readyState>1){draw();
+   if(t-look2>Math.max(500,cost2*3)){look2=t;const a=performance.now(),im=cx.getImageData(0,0,W,H),f=findAuto(im,shrink(im)),was=teach.seen?.g.n;cost2=performance.now()-a;teach.seen=f;overlay(f?.h,f?.g);if(was!==f?.g.n)steps()}}}
+ else if(t-last>Math.max(110,cost*1.6)){const d=Math.min(.3,(t-last)/1000);last=t;if(mode!=='photo'){const a=performance.now();step(d);cost=cost*.7+(performance.now()-a)*.3}}
+ requestAnimationFrame(loop)};requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&video){video.play().catch(()=>{});awake()}});
+// đã có mẫu và đã cho phép camera từ trước: vào kiểm luôn
+if(tpls.length)navigator.permissions?.query({name:'camera'}).then(p=>{if(p.state==='granted'&&mode==='off'&&!teach)openCam()}).catch(()=>{});
 }
 </script></body></html>
